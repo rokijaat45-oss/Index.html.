@@ -1,0 +1,103 @@
+// --- 1. App State (Sari settings aur data yahan save hoga) ---
+let state = {
+    apiKey: localStorage.getItem('or_api_key') || '',
+    model: localStorage.getItem('or_model') || 'google/gemini-2.0-flash-exp:free',
+    systemPrompt: localStorage.getItem('or_sys_prompt') || 'You are a helpful assistant.',
+    darkMode: localStorage.getItem('theme') === 'dark',
+    chats: JSON.parse(localStorage.getItem('gemini_chats')) || [],
+    currentChatId: null
+};
+
+// --- 2. Elements Selection ---
+const els = {
+    userInput: document.getElementById('user-input'),
+    chatContainer: document.getElementById('chat-container'),
+    apiKeyInput: document.getElementById('api-key-input'),
+    modelInput: document.getElementById('model-input'),
+    systemPromptInput: document.getElementById('system-prompt-input'),
+    themeIcon: document.getElementById('theme-icon'),
+    themeText: document.getElementById('theme-text')
+};
+
+// --- 3. Theme (Dark/Light Mode) Functions ---
+function initTheme() {
+    if (state.darkMode) {
+        document.documentElement.classList.add('dark');
+        if (els.themeText) els.themeText.innerText = 'Light Mode';
+        if (els.themeIcon) els.themeIcon.classList.replace('ph-moon', 'ph-sun');
+    } else {
+        document.documentElement.classList.remove('dark');
+        if (els.themeText) els.themeText.innerText = 'Dark Mode';
+        if (els.themeIcon) els.themeIcon.classList.replace('ph-sun', 'ph-moon');
+    }
+}
+
+function toggleDarkMode() {
+    state.darkMode = !state.darkMode;
+    localStorage.setItem('theme', state.darkMode ? 'dark' : 'light');
+    initTheme();
+}
+
+// --- 4. Settings Functions ---
+function openSettings() {
+    document.getElementById('settings-modal').style.display = 'flex';
+    // Purani values fill kar do
+    els.apiKeyInput.value = state.apiKey;
+    els.modelInput.value = state.model;
+    els.systemPromptInput.value = state.systemPrompt;
+}
+
+function closeSettings() {
+    document.getElementById('settings-modal').style.display = 'none';
+}
+
+function saveSettings() {
+    state.apiKey = els.apiKeyInput.value.trim();
+    state.model = els.modelInput.value.trim();
+    state.systemPrompt = els.systemPromptInput.value.trim();
+
+    localStorage.setItem('or_api_key', state.apiKey);
+    localStorage.setItem('or_model', state.model);
+    localStorage.setItem('or_sys_prompt', state.systemPrompt);
+
+    closeSettings();
+    alert('Settings Saved!');
+}
+
+// --- 5. Chat Logic ---
+function deleteChat(id) {
+    state.chats = state.chats.filter(c => c.id !== id);
+    if (state.currentChatId === id) state.currentChatId = null;
+    localStorage.setItem('gemini_chats', JSON.stringify(state.chats));
+    renderHistory();
+    renderMessages();
+}
+
+async function sendMessage() {
+    const text = els.userInput.value.trim();
+    if (!text) return;
+
+    // Yahan aapka API call ka logic aayega (fetch)
+    console.log("Sending message:", text);
+    
+    els.userInput.value = ''; // Input clear karein
+}
+
+// --- 6. Event Listeners & Start ---
+
+// Enter key se message bhejne ke liye
+els.userInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+    }
+});
+
+function init() {
+    initTheme();
+    // Agar koi aur shuruat ka kaam ho toh yahan likhein
+    console.log("App Initialized");
+}
+
+// App ko shuru karein
+init();
